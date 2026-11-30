@@ -1,12 +1,12 @@
 import argparse
 import sys
-from searchAlgorithms import SearchAgents
+from .searchAlgorithms import SearchAgents
 
 
 def attacks(c1, r1, c2, r2):
     return r1 == r2 or abs(r1 - r2) == abs(c1 - c2)
 
-def is_safe(state, row):  
+def is_safe(state, row):
     col = len(state)
     return all(not attacks(c, r, col, row) for c, r in enumerate(state))
 
@@ -21,16 +21,14 @@ def conflicting_pairs(state):
 def num_conflicts(state):
     return len(conflicting_pairs(state))
 
-
-
 class NQueensProblem(object):
-    
+
     def __init__(self, n, safe_only=False):
         if n < 1:
             raise ValueError("n must be at least 1")
         self.n = n
         self.safe_only = safe_only
-        self._expanded = 0  
+        self._expanded = 0
 
     def getStartState(self):
         return ()
@@ -66,6 +64,3 @@ class NQueensProblem(object):
                 return 999999
             state = self.getResult(state, a)
         return len(actions)
-
-
-
