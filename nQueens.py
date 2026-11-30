@@ -1,6 +1,6 @@
 import argparse
 import sys
-from searchAlgorithms import SearchProblem
+from searchAlgorithms import SearchAgents
 
 
 def attacks(c1, r1, c2, r2):
@@ -23,7 +23,7 @@ def num_conflicts(state):
 
 
 
-class NQueensProblem(SearchProblem):
+class NQueensProblem(object):
     
     def __init__(self, n, safe_only=False):
         if n < 1:
