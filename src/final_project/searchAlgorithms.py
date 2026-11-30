@@ -1,4 +1,4 @@
-import final_project.util
+from final_project import util
 
 class SearchAgents():
     def __init__(self, problem):
