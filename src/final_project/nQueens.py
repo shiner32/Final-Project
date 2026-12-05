@@ -1,7 +1,43 @@
-import argparse
-import sys
-from .searchAlgorithms import SearchAgents
+class BoardState:
 
+    def __init__(self, size=4, start_state=None):
+        # Note: (0,0) places queen to top left corner of the board
+        self.n = size # size of the board
+        self.curr_col= 0 # current row to place a queen
+        if start_state is not None:
+            # start state is queen positions (r, c) pairs
+            if len(start_state) > self.n:
+                raise ValueError("Error: Invalid start state given.")
+            self.queens = start_state # list of queen positions (stores r,c tuples)
+        else:
+            self.queens = []
+
+    def draw_board(self):
+        print("Board state:")
+        for r in range(self.n):
+            for c in range(self.n):
+                matched = False
+                for qr ,qc in self.queens:
+                    if qr == r and qc == c:
+                        print("| Q ", end="")
+                        matched = True
+                if not matched:
+                    print("|   ", end="")
+            print("|")
+
+    def is_attacked(self, queen_pos):
+        qr, qc = queen_pos # expect a tuple
+        # 3 cases: same row, same col, or same diag
+        for qr_other, qc_other in self.queens:
+            if qr == qr_other:
+                return True
+            if qc == qc_other:
+                return True
+            # diagonal invariant is slope +-1
+            slope = (qc_other - qc) / (qr_other - qr)
+            if slope == 1 or slope == -1:
+                return True
+        return False
 
 def attacks(c1, r1, c2, r2):
     return r1 == r2 or abs(r1 - r2) == abs(c1 - c2)
@@ -21,12 +57,12 @@ def conflicting_pairs(state):
 def num_conflicts(state):
     return len(conflicting_pairs(state))
 
-class NQueensProblem(object):
+class NQueensProblem:
 
     def __init__(self, n, safe_only=False):
-        if n < 1:
-            raise ValueError("n must be at least 1")
-        self.n = n
+        if n < 4:
+            raise ValueError("n must be at least 4")
+        self.state = BoardState(size=n)
         self.safe_only = safe_only
         self._expanded = 0
 
