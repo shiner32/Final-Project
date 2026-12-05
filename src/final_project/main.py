@@ -13,7 +13,7 @@ TIMEOUT = 60
 def run_benchmark(algo):
     n = 4
     while True:
-        problem = NQueensProblem(n=n) # default start
+        problem = NQueensProblem(n=n, legal_only=True) # default start
         result = algo(problem)
         result.state.draw_board()
         n += 1
