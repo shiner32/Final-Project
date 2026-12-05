@@ -1,5 +1,5 @@
-from final_project.searchAlgorithms import breadthFirstSearch, depthFirstSearch, aStarSearch
-from final_project.nQueens import NQueensProblem
+from final_project.search import breadthFirstSearch, depthFirstSearch, aStarSearch
+from final_project.problem import NQueensProblem
 import time
 import multiprocessing
 
