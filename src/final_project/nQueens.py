@@ -3,14 +3,20 @@ class BoardState:
     def __init__(self, size=4, start_state=None):
         # Note: (0,0) places queen to top left corner of the board
         self.n = size # size of the board
-        self.curr_col= 0 # current row to place a queen
         if start_state is not None:
             # start state is queen positions (r, c) pairs
             if len(start_state) > self.n:
                 raise ValueError("Error: Invalid start state given.")
+            # checking no gaps and finding curr_col
+            start_state = sorted(start_state, key=lambda x: x[1])
+            for idx in range(len(start_state)):
+                if start_state[idx][1] != idx:
+                    # column does not match index of the queen
+                    raise ValueError("Error: Invalid start state given.")
             self.queens = start_state # list of queen positions (stores r,c tuples)
         else:
             self.queens = []
+        self.curr_col = len(self.queens)
 
     def draw_board(self):
         print("Board state:")
@@ -25,70 +31,72 @@ class BoardState:
                     print("|   ", end="")
             print("|")
 
-    def is_attacked(self, queen_pos):
-        qr, qc = queen_pos # expect a tuple
+    def is_attacked(self, q1, q2):
+        r1, c1 = q1 # expect a tuple
+        r2, c2 = q2
         # 3 cases: same row, same col, or same diag
-        for qr_other, qc_other in self.queens:
-            if qr == qr_other:
-                return True
-            if qc == qc_other:
-                return True
+        slope = (c1 - c2) / (r1 - r2)
+        if r1 == r2:
+            return True
+        elif c1 == c2:
+            return True
+        elif slope == 1 or slope == -1:
             # diagonal invariant is slope +-1
-            slope = (qc_other - qc) / (qr_other - qr)
-            if slope == 1 or slope == -1:
-                return True
-        return False
+            return True
+        else:
+            return False
 
-def attacks(c1, r1, c2, r2):
-    return r1 == r2 or abs(r1 - r2) == abs(c1 - c2)
+    def place_queen(self, q):
+        r, c = q
+        if c != self.curr_col:
+            raise ValueError("Error: Queen must be placed in the next free column.")
+        self.queens.append(q)
+        self.curr_col += 1
 
-def is_safe(state, row):
-    col = len(state)
-    return all(not attacks(c, r, col, row) for c, r in enumerate(state))
-
-def conflicting_pairs(state):
-    pairs = []
-    for c1 in range(len(state)):
-        for c2 in range(c1 + 1, len(state)):
-            if attacks(c1, state[c1], c2, state[c2]):
-                pairs.append((c1, c2))
-    return pairs
-
-def num_conflicts(state):
-    return len(conflicting_pairs(state))
+    def count_collisions(self):
+        count = 0
+        for idx, q1 in enumerate(self.queens):
+            for q2 in self.queens[idx+1:]:
+                if self.is_attacked(q1, q2):
+                    count += 1
+        return count
 
 class NQueensProblem:
 
-    def __init__(self, n, safe_only=False):
+    def __init__(self, n, start=None, legal_only=False):
         if n < 4:
             raise ValueError("n must be at least 4")
         self.state = BoardState(size=n)
-        self.safe_only = safe_only
-        self._expanded = 0
+        if start is not None:
+            self.start = start
+        else:
+            self.start = BoardState(size=n)
 
-    def getStartState(self):
-        return ()
+        self.legal_only = legal_only
+        # TODO: implement legal only action selection
 
     def isGoalState(self, state):
+        return len(state) == self.n and state.count_collisions() == 0
 
-        return len(state) == self.n and num_conflicts(state) == 0
+    def getStartState(self):
+        return self.start
 
     def getActions(self, state):
-
         if len(state) >= self.n:
             return []
-        if self.safe_only:
-            return [r for r in range(self.n) if is_safe(state, r)]
-        return list(range(self.n))
-
-    def getResult(self, state, action):
-
-        return state + (action,)
+        # output all actions (includes attacked squares)
+        return [(r, state.curr_col) for r in range(state.n)]
 
     def getSuccessors(self, state):
-
-        self._expanded += 1
-        return [(self.getResult(state, a), a, 1) for a in self.getActions(state)]
+        n = state.n
+        start = self.state.queens
+        successors = []
+        actions = self.getActions(state)
+        for a in actions:
+            suc = BoardState(size=n, start_state=start)
+            suc.place_queen(a)
+            successors.append(suc)
+        return successors
 
     def getCostOfActions(self, actions):
 
