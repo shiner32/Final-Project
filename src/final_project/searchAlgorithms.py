@@ -22,102 +22,98 @@ def getPath(node):
     actions.reverse() # reverse as we start from finish node
     return actions
 
-class SearchAgents():
-    def __init__(self, problem):
-        self.problem = problem
+def depthFirstSearch(problem):
 
-    def depthFirstSearch(problem):
+    frontier = util.Stack()
+    s0 = problem.getStartState()
+    frontier.push(Node(state=s0))
+    reached = []
+    reached.append(s0)
+    # perform search
+    while not frontier.isEmpty():
+        node = frontier.pop()
+        if problem.isGoalState(node.state):
+            # check if goal
+            return node
+        successors = problem.getSuccessors(node.state)
+        # check successors
+        for successor, action, cost in successors:
+            if successor not in reached:
+                # if first time seeing this state
+                frontier.push(Node(state=successor, action=action,
+                                    parent=node))
+                reached.append(successor)
+    return None
 
-        frontier = util.Stack()
-        s0 = problem.getStartState()
-        frontier.push(Node(state=s0))
-        reached = []
-        reached.append(s0)
-        # perform search
-        while not frontier.isEmpty():
-            node = frontier.pop()
-            if problem.isGoalState(node.state):
-                # check if goal
-                return node
-            successors = problem.getSuccessors(node.state)
-            # check successors
-            for successor, action, cost in successors:
-                if successor not in reached:
-                    # if first time seeing this state
-                    frontier.push(Node(state=successor, action=action,
-                                        parent=node))
-                    reached.append(successor)
-        return None
+def breadthFirstSearch(problem):
 
-    def breadthFirstSearch(problem):
+    frontier = util.Queue()
+    s0 = problem.getStartState()
+    frontier.push(Node(state=s0))
+    reached = []
+    reached.append(s0)
+    # perform search
+    while not frontier.isEmpty():
+        node = frontier.pop()
+        if problem.isGoalState(node.state):
+            # check if goal
+            return node
+        successors = problem.getSuccessors(node.state)
+        # check successors
+        for successor, action, cost in successors:
+            if successor not in reached:
+                # if first time seeing this state
+                frontier.push(Node(state=successor, action=action,
+                                    parent=node))
+                reached.append(successor)
+    return None
 
-        frontier = util.Queue()
-        s0 = problem.getStartState()
-        frontier.push(Node(state=s0))
-        reached = []
-        reached.append(s0)
-        # perform search
-        while not frontier.isEmpty():
-            node = frontier.pop()
-            if problem.isGoalState(node.state):
-                # check if goal
-                return node
-            successors = problem.getSuccessors(node.state)
-            # check successors
-            for successor, action, cost in successors:
-                if successor not in reached:
-                    # if first time seeing this state
-                    frontier.push(Node(state=successor, action=action,
-                                        parent=node))
-                    reached.append(successor)
-        return None
+def uniformCostSearch(problem):
 
-    def uniformCostSearch(problem):
+    frontier = util.PriorityQueue()
+    s0 = problem.getStartState()
+    frontier.push(Node(state=s0), 0)
+    reached = {s0:0}
+    # perform search
+    while not frontier.isEmpty():
+        node = frontier.pop()
+        if problem.isGoalState(node.state):
+            # check if goal
+            return node
+        successors = problem.getSuccessors(node.state)
+        # check successors
+        for s1, action, cost in successors:
+            child = Node(state=s1,action=action,
+                            parent=node, pathCost=cost+node.pathCost)
+            if s1 not in reached or child.pathCost < reached[s1]:
+                # if first time seeing this state
+                frontier.push(child, child.pathCost)
+                reached[s1] = child.pathCost
+    return None
 
-        frontier = util.PriorityQueue()
-        s0 = problem.getStartState()
-        frontier.push(Node(state=s0), 0)
-        reached = {s0:0}
-        # perform search
-        while not frontier.isEmpty():
-            node = frontier.pop()
-            if problem.isGoalState(node.state):
-                # check if goal
-                return node
-            successors = problem.getSuccessors(node.state)
-            # check successors
-            for s1, action, cost in successors:
-                child = Node(state=s1,action=action,
-                                parent=node, pathCost=cost+node.pathCost)
-                if s1 not in reached or child.pathCost < reached[s1]:
-                    # if first time seeing this state
-                    frontier.push(child, child.pathCost)
-                    reached[s1] = child.pathCost
-        return None
+def nullHeuristic(state, problem=None):
+    return 0
 
-    def nullHeuristic(state, problem=None):
-        return 0
+def aStarSearch(problem, heuristic=nullHeuristic):
 
-    def aStarSearch(problem, heuristic=nullHeuristic):
-
-        frontier = util.PriorityQueue()
-        s0 = problem.getStartState()
-        frontier.push(Node(state=s0, pathCost=0), 0)
-        reached = {}
-        reached[s0] = 0
-        # perform search
-        while not frontier.isEmpty():
-            node = frontier.pop()
-            if problem.isGoalState(node.state):
-                # check if goal
-                return node
-            successors = problem.getSuccessors(node.state)
-            # check successors
-            for s1, action, cost in successors:
-                child = Node(state=s1,action=action,
-                                parent=node, pathCost=node.pathCost+cost)
-                if s1 not in reached or child.pathCost < reached[s1]:
-                    # if first time seeing this state
-                    frontier.push(child, child.pathCost + heuristic(child.state, problem))
-                    reached[s1] = child.pathCost
-        return None
+    frontier = util.PriorityQueue()
+    s0 = problem.getStartState()
+    frontier.push(Node(state=s0, pathCost=0), 0)
+    reached = {}
+    reached[s0] = 0
+    # perform search
+    while not frontier.isEmpty():
+        node = frontier.pop()
+        if problem.isGoalState(node.state):
+            # check if goal
+            return node
+        successors = problem.getSuccessors(node.state)
+        # check successors
+        for s1, action, cost in successors:
+            child = Node(state=s1,action=action,
+                            parent=node, pathCost=node.pathCost+cost)
+            if s1 not in reached or child.pathCost < reached[s1]:
+                # if first time seeing this state
+                frontier.push(child, child.pathCost + heuristic(child.state, problem))
+                reached[s1] = child.pathCost
+    return None
