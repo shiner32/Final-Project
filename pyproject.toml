@@ -7,7 +7,11 @@ authors = [
     { name = "Sergei Leonov", email = "leonovss79@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "numpy>=2.5.5",
+    "python-sat>=1.9.dev25",
+    "z3-solver>=5.5.0.0",
+]
 
 [project.scripts]
 final-project = "final_project:main"
