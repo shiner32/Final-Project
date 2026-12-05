@@ -95,7 +95,7 @@ class NQueensProblem:
         for a in actions:
             suc = BoardState(size=n, start_state=start)
             suc.place_queen(a)
-            successors.append(suc)
+            successors.append((suc, a, 1))
         return successors
 
     def getCostOfActions(self, actions):
