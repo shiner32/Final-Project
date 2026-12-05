@@ -1,6 +1,7 @@
 from final_project.search import breadthFirstSearch, depthFirstSearch, aStarSearch
 from final_project.problem import NQueensProblem
 from final_project.sat import SATSolver
+from final_project.plots import largest_size_plot
 import time
 import multiprocessing
 
@@ -11,12 +12,12 @@ astar = aStarSearch
 
 TIMEOUT = 60
 
-def run_search_benchmark(results, algo):
+def run_search_benchmark(results, algo, label):
     n = 4
     while True:
         problem = NQueensProblem(n=n, legal_only=True) # default start
-        result = algo(problem) # wait for solution
-        result[algo] = n
+        solution = algo(problem) # wait for solution
+        results[label] = n # update value for problem size
         n += 1
 
 def run_sat_benchmark(results, name):
@@ -32,11 +33,10 @@ def run_sat_benchmark(results, name):
 def main():
     with multiprocessing.Manager() as manager:
         results = manager.dict() # stores highest value of problem size solved for each algo/sat
-        # testing logic goes here
-        algos = []
-        for algo in algos:
-            print(f"Testing {algo.__name__}")
-            p = multiprocessing.Process(target=run_search_benchmark, name="Bench", args=(results, algo))
+        labels = ["BFS", "DFS", "A*"]
+        for i, algo in enumerate([bfs, dfs, astar]):
+            print(f"Testing {labels[i]}")
+            p = multiprocessing.Process(target=run_search_benchmark, name="Bench", args=(results, algo, labels[i]))
             p.start()
 
             # wait for timeout
@@ -60,7 +60,7 @@ def main():
         # cast result from manager to normal dict
         results = dict(results)
 
-    print(results)
+    largest_size_plot(results)
 
 
 if __name__ == "__main__":

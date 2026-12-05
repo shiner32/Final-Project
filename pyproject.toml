@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "matplotlib>=3.11.2",
     "numpy>=2.5.5",
     "python-sat>=1.9.dev25",
     "z3-solver>=5.5.0.0",
