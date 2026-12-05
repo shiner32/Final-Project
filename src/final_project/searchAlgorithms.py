@@ -1,6 +1,6 @@
+from __future__ import annotations
 from final_project import util
 from dataclasses import dataclass
-from __future__ import annotations
 
 @dataclass
 class Node:

@@ -19,7 +19,7 @@ class BoardState:
         self.curr_col = len(self.queens)
 
     def draw_board(self):
-        print("Board state:")
+        print(f"Board state (col: {self.curr_col}, n: {self.n}, num_queens: {len(self.queens)}):")
         for r in range(self.n):
             for c in range(self.n):
                 matched = False
@@ -35,16 +35,16 @@ class BoardState:
         r1, c1 = q1 # expect a tuple
         r2, c2 = q2
         # 3 cases: same row, same col, or same diag
-        slope = (c1 - c2) / (r1 - r2)
         if r1 == r2:
             return True
-        elif c1 == c2:
+        if c1 == c2:
             return True
-        elif slope == 1 or slope == -1:
+        slope = (c1 - c2) / (r1 - r2)
+        if slope == 1 or slope == -1:
             # diagonal invariant is slope +-1
             return True
-        else:
-            return False
+
+        return False
 
     def place_queen(self, q):
         r, c = q
@@ -66,7 +66,6 @@ class NQueensProblem:
     def __init__(self, n, start=None, legal_only=False):
         if n < 4:
             raise ValueError("n must be at least 4")
-        self.state = BoardState(size=n)
         if start is not None:
             self.start = start
         else:
@@ -76,20 +75,20 @@ class NQueensProblem:
         # TODO: implement legal only action selection
 
     def isGoalState(self, state):
-        return len(state) == self.n and state.count_collisions() == 0
+        return len(state.queens) == state.n and state.count_collisions() == 0
 
     def getStartState(self):
         return self.start
 
     def getActions(self, state):
-        if len(state) >= self.n:
+        if len(state.queens) >= state.n:
             return []
         # output all actions (includes attacked squares)
         return [(r, state.curr_col) for r in range(state.n)]
 
     def getSuccessors(self, state):
         n = state.n
-        start = self.state.queens
+        start = state.queens
         successors = []
         actions = self.getActions(state)
         for a in actions:
