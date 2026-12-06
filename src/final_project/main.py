@@ -33,8 +33,8 @@ def run_sat_benchmark(results, name):
 def main():
     with multiprocessing.Manager() as manager:
         results = manager.dict() # stores highest value of problem size solved for each algo/sat
-        labels = ["BFS", "DFS", "A*"]
-        for i, algo in enumerate([bfs, dfs, astar]):
+        labels = ["A*"]
+        for i, algo in enumerate([astar]):
             print(f"Testing {labels[i]}")
             p = multiprocessing.Process(target=run_search_benchmark, name="Bench", args=(results, algo, labels[i]))
             p.start()
@@ -46,7 +46,7 @@ def main():
             p.terminate()
             p.join()
 
-        for name in ["z3", "cadical195", "glucose42", "minisat22"]:
+        for name in []:
             print(f"Testing {name}")
             p = multiprocessing.Process(target=run_sat_benchmark, name="Bench", args=(results, name))
             p.start()

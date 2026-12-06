@@ -94,7 +94,31 @@ def uniformCostSearch(problem):
 def nullHeuristic(state, problem=None):
     return 0
 
-def aStarSearch(problem, heuristic=nullHeuristic):
+def attackedQueensHeuristic(state, problem=None):
+    '''
+    Prefer lower number of queens under attack.
+
+    Note: this heuristic has no impact if legal_only is set
+    to true because this makes all states equally good. We
+    manually eliminate collisions, and heuristic does not add
+    information about the given state (always zero).
+    '''
+    return state.count_collisions()
+
+def attackedSquaresHeuristic(state, problem=None):
+    '''
+    Prefer lower number of attacked squares in next column,
+    returns infinity if there are no legal actions.
+
+    Note: this heuristic is not admissible, but costs are equal,
+    so optimality is not lost as the tree has fixed depth.
+    '''
+    num_attacked = state.count_attacked()
+    if num_attacked == state.n:
+        return 1e15 # no free squares
+    return num_attacked
+
+def aStarSearch(problem, heuristic=attackedSquaresHeuristic):
 
     frontier = util.PriorityQueue()
     s0 = problem.getStartState()

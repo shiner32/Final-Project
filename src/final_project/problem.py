@@ -34,6 +34,23 @@ class BoardState:
                     print("|   ", end="")
             print("|")
 
+    def count_attacked(self):
+        # number of attacked squares in the next column
+        if len(self.queens) == 0:
+            return 0
+        count = 0
+        c = self.curr_col
+        if c == self.n:
+            return 0
+        for r in range(self.n):
+            if r in self.attacked_rows:
+                count += 1
+            for q in self.queens:
+                if self.is_attacked(q, (r,c)):
+                    count += 1
+                    break
+        return count
+
     def is_attacked(self, q1, q2):
         r1, c1 = q1 # expect a tuple
         r2, c2 = q2
