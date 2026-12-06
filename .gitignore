@@ -1,0 +1,27 @@
+# Python bytecode
+__pycache__/
+*.py[cod]
+
+# Virtual environment created by uv
+.venv/
+
+# Build output from setuptools / uv build
+build/
+dist/
+*.egg-info/
+
+# Compiled C++ extension (created by `uv sync` in src/final_project/)
+*.so
+*.pyd
+*.dylib
+*.o
+
+# macOS
+.DS_Store
+
+# Editors
+.vscode/
+.idea/
+
+# Benchmark output written by main.py (remove these lines to commit results)
+data/

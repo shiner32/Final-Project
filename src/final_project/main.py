@@ -52,7 +52,7 @@ def main():
             p.terminate()
             p.join()
 
-        for name in []:
+        for name in ["z3", "cadical195", "glucose42", "minisat22"]:
             print(f"Testing {name}")
             p = multiprocessing.Process(target=run_sat_benchmark, name="Bench", args=(results, name))
             p.start()
@@ -66,7 +66,7 @@ def main():
         # cast result from manager to normal dict
         results = dict(results)
         os.makedirs("./data", exist_ok=True)
-        with open("./data/largest_size_cpp_data.json", "w", encoding="utf-8") as file:
+        with open("./data/largest_size_data.json", "w", encoding="utf-8") as file:
             json.dump(results, file, indent=4)
 
     largest_size_plot(results)
