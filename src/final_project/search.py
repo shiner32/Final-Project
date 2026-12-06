@@ -23,72 +23,25 @@ def getPath(node):
     return actions
 
 def depthFirstSearch(problem):
-
     frontier = util.Stack()
-    s0 = problem.getStartState()
-    frontier.push(Node(state=s0))
-    reached = []
-    reached.append(s0)
-    # perform search
+    frontier.push(Node(state=problem.getStartState()))
     while not frontier.isEmpty():
         node = frontier.pop()
         if problem.isGoalState(node.state):
-            # check if goal
             return node
-        successors = problem.getSuccessors(node.state)
-        # check successors
-        for successor, action, cost in successors:
-            if successor not in reached:
-                # if first time seeing this state
-                frontier.push(Node(state=successor, action=action,
-                                    parent=node))
-                reached.append(successor)
+        for s1, action, cost in problem.getSuccessors(node.state):
+            frontier.push(Node(state=s1, action=action, parent=node))
     return None
 
 def breadthFirstSearch(problem):
-
     frontier = util.Queue()
-    s0 = problem.getStartState()
-    frontier.push(Node(state=s0))
-    reached = []
-    reached.append(s0)
-    # perform search
+    frontier.push(Node(state=problem.getStartState()))
     while not frontier.isEmpty():
         node = frontier.pop()
         if problem.isGoalState(node.state):
-            # check if goal
             return node
-        successors = problem.getSuccessors(node.state)
-        # check successors
-        for successor, action, cost in successors:
-            if successor not in reached:
-                # if first time seeing this state
-                frontier.push(Node(state=successor, action=action,
-                                    parent=node))
-                reached.append(successor)
-    return None
-
-def uniformCostSearch(problem):
-
-    frontier = util.PriorityQueue()
-    s0 = problem.getStartState()
-    frontier.push(Node(state=s0), 0)
-    reached = {s0:0}
-    # perform search
-    while not frontier.isEmpty():
-        node = frontier.pop()
-        if problem.isGoalState(node.state):
-            # check if goal
-            return node
-        successors = problem.getSuccessors(node.state)
-        # check successors
-        for s1, action, cost in successors:
-            child = Node(state=s1,action=action,
-                            parent=node, pathCost=cost+node.pathCost)
-            if s1 not in reached or child.pathCost < reached[s1]:
-                # if first time seeing this state
-                frontier.push(child, child.pathCost)
-                reached[s1] = child.pathCost
+        for s1, action, cost in problem.getSuccessors(node.state):
+            frontier.push(Node(state=s1, action=action, parent=node))
     return None
 
 def nullHeuristic(state, problem=None):
@@ -118,26 +71,16 @@ def attackedSquaresHeuristic(state, problem=None):
         return 1e15 # no free squares
     return num_attacked
 
-def aStarSearch(problem, heuristic=attackedSquaresHeuristic):
-
+def greedyBestFirstSearch(problem, heuristic=attackedSquaresHeuristic):
     frontier = util.PriorityQueue()
     s0 = problem.getStartState()
-    frontier.push(Node(state=s0, pathCost=0), 0)
-    reached = {}
-    reached[s0] = 0
-    # perform search
+    frontier.push(Node(state=s0), heuristic(s0))
     while not frontier.isEmpty():
         node = frontier.pop()
         if problem.isGoalState(node.state):
-            # check if goal
             return node
-        successors = problem.getSuccessors(node.state)
-        # check successors
-        for s1, action, cost in successors:
-            child = Node(state=s1,action=action,
-                            parent=node, pathCost=node.pathCost+cost)
-            if s1 not in reached or child.pathCost < reached[s1]:
-                # if first time seeing this state
-                frontier.push(child, child.pathCost + heuristic(child.state, problem))
-                reached[s1] = child.pathCost
+        for s1, action, cost in problem.getSuccessors(node.state):
+            if len(s1.queens) < s1.n and s1.count_attacked() == s1.n:
+                continue
+            frontier.push(Node(state=s1, action=action, parent=node), heuristic(s1))
     return None

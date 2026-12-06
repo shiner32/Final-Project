@@ -32,7 +32,7 @@ class SATSolver:
             # init variables
             for i in range(self.gridSize):
                 for j in range(self.gridSize):
-                    self.z3Board[i][j] = Bool(f"b{i}{j}")
+                    self.z3Board[i][j] = Bool(f"b_{i}_{j}")
 
             # at least one queen per row
             for i in range(self.gridSize):
@@ -84,14 +84,11 @@ class SATSolver:
 
     def solve(self):
         if self._name == "z3":
-            result = self.s.check()
-            if result == sat:
-                assignment = self.s.model()
-                r = [[assignment.evaluate(self.z3Board[i][j]) for j in range(self.gridSize)] for i in range(self.gridSize)]
-                arrs = []
-                for row in r:
-                    arrs.append([1 if cell else 0 for cell in row])
-            return np.array(arrs)
+            if self.s.check() != sat:
+                return None
+            m = self.s.model()
+            return np.array([[1 if m.evaluate(self.z3Board[i][j]) else 0
+                              for j in range(self.gridSize)] for i in range(self.gridSize)])
         # other solver
         if not self.s.solve():
             return None
