@@ -3,7 +3,6 @@ class BoardState:
     def __init__(self, size=4, start_state=None):
         # Note: (0,0) places queen to top left corner of the board
         self.n = size # size of the board
-        self.attacked_rows = []
         if start_state is not None:
             # start state is queen positions (r, c) pairs
             if len(start_state) > self.n:
@@ -14,7 +13,6 @@ class BoardState:
                 if start_state[idx][1] != idx:
                     # column does not match index of the queen
                     raise ValueError("Error: Invalid start state given.")
-                self.attacked_rows.append(start_state[idx][0])
             self.queens = start_state # list of queen positions (stores r,c tuples)
         else:
             self.queens = []
@@ -51,7 +49,6 @@ class BoardState:
         if c != self.curr_col:
             raise ValueError("Error: Queen must be placed in the next free column.")
         self.queens.append(q)
-        self.attacked_rows.append(r)
         self.curr_col += 1
 
     def count_collisions(self):
@@ -86,6 +83,7 @@ class NQueensProblem:
             return []
         c = state.curr_col
         if self.legal_only:
+            # add action if not attacked by any queen
             return [(r, c) for r in range(state.n)
                     if not any(state.is_attacked(q, (r, c)) for q in state.queens)]
         return [(r, c) for r in range(state.n)]
@@ -100,14 +98,3 @@ class NQueensProblem:
             suc.place_queen(a)
             successors.append((suc, a, 1))
         return successors
-
-    def getCostOfActions(self, actions):
-
-        if actions is None:
-            return 999999
-        state = self.getStartState()
-        for a in actions:
-            if a not in self.getActions(state):
-                return 999999
-            state = self.getResult(state, a)
-        return len(actions)

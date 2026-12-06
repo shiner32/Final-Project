@@ -1,4 +1,4 @@
-from final_project.search import breadthFirstSearch, depthFirstSearch, aStarSearch
+from final_project.search import breadthFirstSearch, depthFirstSearch, greedyBestFirstSearch
 from final_project.problem import NQueensProblem
 from final_project.sat import SATSolver
 from final_project.plots import largest_size_plot
@@ -8,7 +8,7 @@ import multiprocessing
 # usefule abbreviations
 bfs = breadthFirstSearch
 dfs = depthFirstSearch
-astar = aStarSearch
+gbfs = greedyBestFirstSearch
 
 TIMEOUT = 60
 
@@ -33,8 +33,8 @@ def run_sat_benchmark(results, name):
 def main():
     with multiprocessing.Manager() as manager:
         results = manager.dict() # stores highest value of problem size solved for each algo/sat
-        labels = ["A*"]
-        for i, algo in enumerate([astar]):
+        labels = ["BFS", "DFS", "GBFS"]
+        for i, algo in enumerate([gbfs]):
             print(f"Testing {labels[i]}")
             p = multiprocessing.Process(target=run_search_benchmark, name="Bench", args=(results, algo, labels[i]))
             p.start()
@@ -46,7 +46,7 @@ def main():
             p.terminate()
             p.join()
 
-        for name in []:
+        for name in ["z3", "cadical195", "glucose42", "minisat22"]:
             print(f"Testing {name}")
             p = multiprocessing.Process(target=run_sat_benchmark, name="Bench", args=(results, name))
             p.start()
