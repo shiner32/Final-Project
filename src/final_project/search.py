@@ -60,16 +60,18 @@ def attackedQueensHeuristic(state, problem=None):
 
 def attackedSquaresHeuristic(state, problem=None):
     '''
-    Prefer lower number of attacked squares in next column,
+    Prefer lower number of attacked squares at greater depth,
     returns infinity if there are no legal actions.
 
     Note: this heuristic is not admissible, but costs are equal,
     so optimality is not lost as the tree has fixed depth.
     '''
     num_attacked = state.count_attacked()
+    k = len(state.queens)
+    n = state.n
     if num_attacked == state.n:
         return 1e15 # no free squares
-    return num_attacked
+    return num_attacked + n * (n - k)
 
 def greedyBestFirstSearch(problem, heuristic=attackedSquaresHeuristic):
     frontier = util.PriorityQueue()

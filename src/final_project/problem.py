@@ -68,9 +68,8 @@ class NQueensProblem:
             self.start = start
         else:
             self.start = BoardState(size=n)
-
+            
         self.legal_only = legal_only
-        # TODO: implement legal only action selection
 
     def isGoalState(self, state):
         return len(state.queens) == state.n and state.count_collisions() == 0
