@@ -35,36 +35,16 @@ class BoardState:
             print("|")
 
     def count_attacked(self):
-        # number of attacked squares in the next column
-        if len(self.queens) == 0:
-            return 0
-        count = 0
         c = self.curr_col
-        if c == self.n:
+        if not self.queens or c == self.n:
             return 0
-        for r in range(self.n):
-            if r in self.attacked_rows:
-                count += 1
-            for q in self.queens:
-                if self.is_attacked(q, (r,c)):
-                    count += 1
-                    break
-        return count
+        return sum(1 for r in range(self.n)
+                   if any(self.is_attacked(q, (r, c)) for q in self.queens))
 
     def is_attacked(self, q1, q2):
-        r1, c1 = q1 # expect a tuple
+        r1, c1 = q1
         r2, c2 = q2
-        # 3 cases: same row, same col, or same diag
-        if r1 == r2:
-            return True
-        if c1 == c2:
-            return True
-        slope = (c1 - c2) / (r1 - r2)
-        if slope == 1 or slope == -1:
-            # diagonal invariant is slope +-1
-            return True
-
-        return False
+        return r1 == r2 or c1 == c2 or abs(r1 - r2) == abs(c1 - c2)
 
     def place_queen(self, q):
         r, c = q
@@ -104,23 +84,11 @@ class NQueensProblem:
     def getActions(self, state):
         if len(state.queens) >= state.n:
             return []
-        # output all actions (includes attacked squares)
+        c = state.curr_col
         if self.legal_only:
-            actions = []
-            for r in range(state.n):
-                if r in state.attacked_rows:
-                    continue
-                move = (r, state.curr_col)
-                # append if first queen
-                if len(state.queens) == 0:
-                    actions.append(move)
-                # append only if safe
-                for q in state.queens:
-                    if not state.is_attacked(q, move):
-                        actions.append(move)
-            return actions
-
-        return [(r, state.curr_col) for r in range(state.n)]
+            return [(r, c) for r in range(state.n)
+                    if not any(state.is_attacked(q, (r, c)) for q in state.queens)]
+        return [(r, c) for r in range(state.n)]
 
     def getSuccessors(self, state):
         n = state.n

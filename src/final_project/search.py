@@ -23,49 +23,25 @@ def getPath(node):
     return actions
 
 def depthFirstSearch(problem):
-
     frontier = util.Stack()
-    s0 = problem.getStartState()
-    frontier.push(Node(state=s0))
-    reached = []
-    reached.append(s0)
-    # perform search
+    frontier.push(Node(state=problem.getStartState()))
     while not frontier.isEmpty():
         node = frontier.pop()
         if problem.isGoalState(node.state):
-            # check if goal
             return node
-        successors = problem.getSuccessors(node.state)
-        # check successors
-        for successor, action, cost in successors:
-            if successor not in reached:
-                # if first time seeing this state
-                frontier.push(Node(state=successor, action=action,
-                                    parent=node))
-                reached.append(successor)
+        for s1, action, cost in problem.getSuccessors(node.state):
+            frontier.push(Node(state=s1, action=action, parent=node))
     return None
 
 def breadthFirstSearch(problem):
-
     frontier = util.Queue()
-    s0 = problem.getStartState()
-    frontier.push(Node(state=s0))
-    reached = []
-    reached.append(s0)
-    # perform search
+    frontier.push(Node(state=problem.getStartState()))
     while not frontier.isEmpty():
         node = frontier.pop()
         if problem.isGoalState(node.state):
-            # check if goal
             return node
-        successors = problem.getSuccessors(node.state)
-        # check successors
-        for successor, action, cost in successors:
-            if successor not in reached:
-                # if first time seeing this state
-                frontier.push(Node(state=successor, action=action,
-                                    parent=node))
-                reached.append(successor)
+        for s1, action, cost in problem.getSuccessors(node.state):
+            frontier.push(Node(state=s1, action=action, parent=node))
     return None
 
 def uniformCostSearch(problem):
@@ -140,4 +116,20 @@ def aStarSearch(problem, heuristic=attackedSquaresHeuristic):
                 # if first time seeing this state
                 frontier.push(child, child.pathCost + heuristic(child.state, problem))
                 reached[s1] = child.pathCost
+    return None
+
+def greedyBestFirstSearch(problem, key=None):
+    if key is None:
+        key = lambda s: (s.count_attacked(), -len(s.queens))
+    frontier = util.PriorityQueue()
+    s0 = problem.getStartState()
+    frontier.push(Node(state=s0), key(s0))
+    while not frontier.isEmpty():
+        node = frontier.pop()
+        if problem.isGoalState(node.state):
+            return node
+        for s1, action, cost in problem.getSuccessors(node.state):
+            if len(s1.queens) < s1.n and s1.count_attacked() == s1.n:
+                continue
+            frontier.push(Node(state=s1, action=action, parent=node), key(s1))
     return None
