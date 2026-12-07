@@ -26,6 +26,7 @@ def run_search_benchmark(results, algo):
         problem = NQueensProblem(n=n, legal_only=True) # default start
         solution = dispatch[algo](problem) # wait for solution
         results[algo] = n # update value for problem size
+        results[f"{algo}_expanded_nodes"] = problem.expanded_nodes
         n += 1
 
 def run_sat_benchmark(results, name):

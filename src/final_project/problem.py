@@ -70,6 +70,7 @@ class NQueensProblem:
             self.start = BoardState(size=n)
 
         self.legal_only = legal_only
+        self.expanded_nodes = 0
 
     def isGoalState(self, state):
         return len(state.queens) == state.n and state.count_collisions() == 0
@@ -92,6 +93,7 @@ class NQueensProblem:
         start = state.queens
         successors = []
         actions = self.getActions(state)
+        self.expanded_nodes += 1
         for a in actions:
             suc = BoardState(size=n, start_state=start)
             suc.place_queen(a)
