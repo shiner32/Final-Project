@@ -68,7 +68,7 @@ class NQueensProblem:
             self.start = start
         else:
             self.start = BoardState(size=n)
-            
+
         self.legal_only = legal_only
         self.expanded_nodes = 0
 
