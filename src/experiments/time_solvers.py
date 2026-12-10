@@ -18,7 +18,7 @@ dispatch = {
     "GBFS (C++)": greedyBestFirstSearchCpp
 }
 
-TIMEOUT = 60
+TIMEOUT = 5
 
 def run_search_benchmark(results, algo):
     n = 4
@@ -38,8 +38,7 @@ def run_sat_benchmark(results, name):
         results[name] = n # update value for problem size
         n += 1
 
-# entry point
-def main():
+if __name__ == "__main__":
     '''Timed runtime scaling benchmark'''
     runtimes = {
         "minisat22": [],
@@ -74,7 +73,7 @@ def main():
     '''Timed problem size benchmark'''
     with multiprocessing.Manager() as manager:
         results = manager.dict() # stores highest value of problem size solved for each algo/sat
-        for algo in ["DFS (C++)", "BFS (C++)", "GBFS (C++)"]:
+        for algo in ["DFS", "BFS", "GBFS"]:
             print(f"Testing {algo}")
             p = multiprocessing.Process(target=run_search_benchmark, name="Bench", args=(results, algo))
             p.start()
@@ -99,8 +98,6 @@ def main():
         with open("./data/largest_size_data.json", "w", encoding="utf-8") as file:
             json.dump(results, file, indent=4)
 
-    largest_size_plot(results) # plot
-
-
-if __name__ == "__main__":
-    main()
+    # clean up data before plotting
+    filtered = {k: v for k, v in results.items() if not k.endswith("_expanded_nodes")}
+    largest_size_plot(filtered) # plot

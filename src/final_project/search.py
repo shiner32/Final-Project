@@ -69,7 +69,7 @@ def attackedSquaresHeuristic(state, problem=None):
     num_attacked = state.count_attacked()
     k = len(state.queens)
     n = state.n
-    if num_attacked == state.n:
+    if num_attacked == state.n and k < n:
         return 1e15 # no free squares
     return num_attacked + n * (n - k)
 

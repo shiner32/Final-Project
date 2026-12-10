@@ -1,9 +1,7 @@
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from final_project.problem import NQueensProblem
 from final_project.search import breadthFirstSearch, depthFirstSearch, greedyBestFirstSearch
 from final_project.sat import SATSolver
+from final_project.plots import plot_lines
 import json
 import os
 from z3 import Or, Not, is_true, sat
@@ -51,19 +49,23 @@ class SATTotalSolutionsCounter:
 
 if __name__ == "__main__":
     #Try for n = 13 because 13 was the floor largest n that DFS, BFS, and GBFS could solve in a reasonable amount of time
+    algos = [("DFS", depthFirstSearch), ("BFS", breadthFirstSearch), ("GBFS", greedyBestFirstSearch)]
     algo_nodes = {}
-    for i in range(4, 14):
-        for name, algo in [("DFS", depthFirstSearch), ("BFS", breadthFirstSearch), ("GBFS", greedyBestFirstSearch)]:
+    for n in range(4, 14):
+        for name, algo in algos:
             print(f"Testing {name}")
             counter = NodeCounter(algo)
-            n = i
             solution = counter.run(n)
             print(f"{name} solved for n={n} with {counter.expanded_nodes} expanded nodes.")
             algo_nodes[f"{name}_{n}"] = counter.expanded_nodes
-
+    # save data
     os.makedirs("./data", exist_ok=True)
     with open("./data/node_counts.json", "w") as f:
         json.dump(algo_nodes, f, indent=4)
+    # plot
+    nodes_expanded = {name: {n: algo_nodes[f"{name}_{n}"] for n in range(4, 14)} for name, _ in algos}
+
+    plot_lines(nodes_expanded, "Nodes Expanded", "Board size n", "Number of nodes expanded", "nodes_expanded_plot.png", log_y=True)
 
     sat_solvers = ["z3", "cadical195", "glucose42", "minisat22"]
     sat_solutions = {}
@@ -81,3 +83,7 @@ if __name__ == "__main__":
     os.makedirs("./data", exist_ok=True)
     with open("./data/sat_total_solutions.json", "w") as f:
         json.dump(sat_solutions, f, indent=4)
+
+    # plot
+    times = {s: {n: sat_solutions[f"{s}_total_time_{n}"] for n in range(4, 12)} for s in sat_solvers}
+    plot_lines(times, "SAT Total Time", "Board size n", "Time (sec)", "sat_total_time_plot.png")
