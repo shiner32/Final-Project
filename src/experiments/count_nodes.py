@@ -65,7 +65,7 @@ if __name__ == "__main__":
     # plot
     nodes_expanded = {name: {n: algo_nodes[f"{name}_{n}"] for n in range(4, 14)} for name, _ in algos}
 
-    plot_lines(nodes_expanded, "Nodes Expanded", "Board size n", "Number of nodes expanded", "nodes_expanded_plot.png", log_y=True)
+    plot_lines(nodes_expanded, "Board size n", "Number of nodes expanded", "nodes_expanded_plot.png", log_y=True)
 
     sat_solvers = ["z3", "cadical195", "glucose42", "minisat22"]
     sat_solutions = {}
@@ -86,4 +86,4 @@ if __name__ == "__main__":
 
     # plot
     times = {s: {n: sat_solutions[f"{s}_total_time_{n}"] for n in range(4, 12)} for s in sat_solvers}
-    plot_lines(times, "SAT Total Time", "Board size n", "Time (sec)", "sat_total_time_plot.png")
+    plot_lines(times, "Board size n", "Time (sec)", "sat_total_time_plot.png")

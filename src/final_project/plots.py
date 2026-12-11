@@ -63,14 +63,13 @@ def paired_size_plot(d_new, d_base, new_label="C++", base_label="Python",
     plt.show()
 
 
-def plot_lines(d, title, xlabel, ylabel, filename, log_y=False):
+def plot_lines(d, xlabel, ylabel, filename, log_y=False):
     fig, ax = plt.subplots(figsize=(8, 8))
     for label, data in d.items():
         ns, ys = zip(*sorted(data.items())) # unpack data
         ax.plot(ns, ys, marker="o", markersize=5)
     if log_y:
         ax.set_yscale("log")
-    ax.set_title(title, fontsize=16)
     ax.set_xlabel(xlabel, fontsize=16)
     ax.set_ylabel(ylabel, fontsize=16)
     ax.set_xticks(sorted(set().union(*d.values())))
